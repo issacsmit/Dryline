@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>Dryline.App</RootNamespace>
+    <AssemblyName>Dryline</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\dryline.ico</ApplicationIcon>
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dryline.Platform.Tests" />
+    <ProjectReference Include="..\Dryline.Core\Dryline.Core.csproj" />
+    <ProjectReference Include="..\Dryline.Platform\Dryline.Platform.csproj" />
+    <ProjectReference Include="..\Dryline.ViewModel\Dryline.ViewModel.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,48 @@
+name: Bug report
+description: Report a defect or unexpected behavior in Dryline
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting an issue!
+        **Privacy reminder:** Please do **not** attach personal screenshots, `index.json`, or raw log files from `%LOCALAPPDATA%\Dryline` — they may contain sensitive text or local file paths. Use synthetic test images when reproducing.
+  - type: input
+    id: version
+    attributes:
+      label: Dryline version
+      placeholder: e.g. 0.1.0 (win-x64 EXE)
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows version & display setup
+      description: Include Windows version, monitor count, and DPI scaling (e.g. Windows 11 24H2, 2 monitors at 100% + 150%).
+      placeholder: Windows 11 x64, 1 monitor @ 150%
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Shortest sequence of actions to trigger the issue. Mention any target app if drag-and-drop or clipboard related.
+      placeholder: |
+        1. Press Alt+A and capture a region
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+      description: What did you expect to happen, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Redacted error snippet (optional)
+      description: If relevant, paste only the specific exception lines with personal paths removed.
+      render: text

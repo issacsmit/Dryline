@@ -1,0 +1,18 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <Authors>issacsmit</Authors>
+    <Company>Dryline</Company>
+    <Product>Dryline</Product>
+    <Description>A native Windows screenshot clothesline that keeps recent captures within reach at the top of your screen.</Description>
+    <Copyright>Copyright (c) 2026 issacsmit</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/issacsmit/Dryline</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,178 @@
+<Window x:Class="Dryline.App.Views.ClotheslineWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Dryline"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ShowActivated="False"
+        ResizeMode="NoResize"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        AllowDrop="True"
+        PreviewKeyDown="OnWindowPreviewKeyDown"
+        DragOver="OnWindowDragOver"
+        Drop="OnWindowDrop">
+    <Window.Resources>
+        <LinearGradientBrush x:Key="RopeShadowBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+            <GradientStop Color="#00000000" Offset="0.0" />
+            <GradientStop Color="#2C000000" Offset="0.08" />
+            <GradientStop Color="#2C000000" Offset="0.92" />
+            <GradientStop Color="#00000000" Offset="1.0" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="RopeMainBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+            <GradientStop Color="#0092969E" Offset="0.0" />
+            <GradientStop Color="#D892969E" Offset="0.08" />
+            <GradientStop Color="#D892969E" Offset="0.92" />
+            <GradientStop Color="#0092969E" Offset="1.0" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="RopeHighlightBrush" StartPoint="0,0.5" EndPoint="1,0.5">
+            <GradientStop Color="#00FFFFFF" Offset="0.0" />
+            <GradientStop Color="#82FFFFFF" Offset="0.08" />
+            <GradientStop Color="#82FFFFFF" Offset="0.92" />
+            <GradientStop Color="#00FFFFFF" Offset="1.0" />
+        </LinearGradientBrush>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid" Background="Transparent">
+        <!-- Restrained top-center hairline hint when retracted and non-empty (adapts to Light/Dark theme) -->
+        <Border x:Name="TopEdgeHint"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Width="128"
+                Height="2.5"
+                CornerRadius="0,0,2,2"
+                Background="{DynamicResource TopEdgeHintBgBrush}"
+                BorderBrush="{DynamicResource TopEdgeHintBorderBrush}"
+                BorderThickness="0.5,0,0.5,0.5"
+                IsHitTestVisible="False"
+                Visibility="Collapsed" />
+
+        <!-- Retractable physical clothesline floating directly over the desktop -->
+        <Grid x:Name="LineContainer"
+              VerticalAlignment="Top"
+              Height="286"
+              Visibility="Collapsed"
+              MouseEnter="OnLineContainerMouseEnter"
+              MouseLeave="OnLineContainerMouseLeave"
+              PreviewMouseWheel="OnLinePreviewMouseWheel">
+            <Grid.RenderTransform>
+                <TranslateTransform x:Name="LineTranslate" Y="-298" />
+            </Grid.RenderTransform>
+
+            <!-- Only a narrow stroke follows the cord. Fully transparent pixels
+                 of this layered window belong to the application underneath. -->
+            <Path x:Name="RopeGrip" Stretch="None" Stroke="#01000000" StrokeThickness="18"
+                  MouseMove="OnBandMouseMove"
+                  MouseLeftButtonDown="OnBandMouseLeftButtonDown"
+                  MouseLeftButtonUp="OnBandMouseLeftButtonUp"
+                  MouseRightButtonDown="OnBandMouseRightButtonDown" />
+
+            <!-- Hanging cord, Tendedero knot with dangling tails, and pegged cards -->
+            <Canvas x:Name="LineCanvas" VerticalAlignment="Top" Height="270" ClipToBounds="False">
+                <!-- Intact clothesline cord (direct gradient stroke fade — zero OpacityMask / BlurEffect shader passes) -->
+                <Canvas x:Name="RopeLayer" IsHitTestVisible="False" ClipToBounds="True">
+                    <Path x:Name="RopeShadowPath"
+                          Stroke="{StaticResource RopeShadowBrush}"
+                          StrokeThickness="2.6"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round" />
+                    <Path x:Name="RopeMainPath"
+                          Stroke="{StaticResource RopeMainBrush}"
+                          StrokeThickness="1.4"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round" />
+                    <Path x:Name="RopeHighlightPath"
+                          Stroke="{StaticResource RopeHighlightBrush}"
+                          StrokeThickness="0.5"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round" />
+                </Canvas>
+
+                <!-- Tendedero braided knot separating Pinned (left) from Loose (right) -->
+                <Canvas x:Name="CentralKnot"
+                        Width="12"
+                        Height="18"
+                        Visibility="Collapsed"
+                        IsHitTestVisible="False"
+                        Panel.ZIndex="4">
+                    <Canvas.RenderTransform>
+                        <TranslateTransform x:Name="KnotTranslate" X="0" Y="0" />
+                    </Canvas.RenderTransform>
+                    <Ellipse Width="8.5"
+                             Height="6.2"
+                             Canvas.Left="1.75"
+                             Canvas.Top="0.8"
+                             Fill="#30000000" />
+                    <Ellipse Width="7.5"
+                             Height="5.5"
+                             Canvas.Left="2.25"
+                             Canvas.Top="0"
+                             Fill="#8C9098" />
+                    <Path Stroke="#989CA4"
+                          StrokeThickness="1.05"
+                          StrokeStartLineCap="Round"
+                          StrokeEndLineCap="Round"
+                          Data="M 5.4,4.2 Q 5.8,9 3.4,13.5 M 6.2,4.2 Q 6.8,9 8.8,12.5" />
+                </Canvas>
+            </Canvas>
+
+            <!-- Search is the only text input on the line. -->
+            <Grid x:Name="SearchCapsule"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Top"
+                  Margin="0,222,0,0"
+                  Width="288"
+                  Height="36"
+                  Visibility="Collapsed">
+                <Border Margin="-3,3,-3,-6" CornerRadius="21" Background="#16000000" IsHitTestVisible="False" />
+                <Border Margin="-1,1.5,-1,-3" CornerRadius="19" Background="#24000000" IsHitTestVisible="False" />
+                <Border CornerRadius="18"
+                        Background="{DynamicResource SearchCapsuleBgBrush}"
+                        BorderBrush="{DynamicResource SearchCapsuleBorderBrush}"
+                        BorderThickness="1">
+                    <Grid Margin="14,0,12,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="⌕"
+                                   Foreground="{DynamicResource SearchCapsuleIconBrush}"
+                                   FontSize="14"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,1" />
+                        <TextBox x:Name="SearchTextBox"
+                                 Grid.Column="1"
+                                 Background="Transparent"
+                                 Foreground="{DynamicResource SearchCapsuleTextBrush}"
+                                 CaretBrush="{DynamicResource SearchCapsuleTextBrush}"
+                                 BorderThickness="0"
+                                 FontSize="13"
+                                 VerticalContentAlignment="Center"
+                                 Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                 PreviewKeyDown="OnSearchTextBoxPreviewKeyDown" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- Quiet OCR search status pill shown only when search yields zero matches -->
+            <Border x:Name="SearchStatusBadge"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="0,261,0,0"
+                    Padding="10,2.5"
+                    CornerRadius="10"
+                    Background="{DynamicResource SearchCapsuleBgBrush}"
+                    BorderBrush="{DynamicResource SearchCapsuleBorderBrush}"
+                    BorderThickness="1"
+                    IsHitTestVisible="False"
+                    Visibility="Collapsed">
+                <TextBlock x:Name="SearchStatusText"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           FontSize="11" />
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

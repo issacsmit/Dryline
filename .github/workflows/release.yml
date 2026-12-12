@@ -1,0 +1,119 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to package (e.g. v0.1.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-win-x64:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Resolve and validate version
+        id: version
+        run: |
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          if ($tag -notmatch '^v(\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$') {
+            throw "Release tag '$tag' must match vX.Y.Z or vX.Y.Z-prerelease."
+          }
+          $ver = $Matches[1]
+          [xml]$props = Get-Content -LiteralPath "Directory.Build.props" -Raw -Encoding UTF8
+          $propsVer = $props.Project.PropertyGroup.Version.Trim()
+          if ($ver -ne $propsVer -and -not $ver.StartsWith("$propsVer-")) {
+            throw "Tag version ($ver) does not match Directory.Build.props Version ($propsVer)."
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$ver" >> $env:GITHUB_OUTPUT
+          Write-Host "Packaging Dryline $ver (tag $tag)"
+
+      - name: Restore, build, and test
+        run: |
+          dotnet restore Dryline.sln
+          .\scripts\build.ps1 -Configuration Release -NoRestore
+          .\scripts\test.ps1 -Configuration Release -NoBuild
+
+      - name: Publish self-contained win-x64 executable
+        run: |
+          .\scripts\publish.ps1 -Runtime win-x64 -SelfContained -NoRestore
+
+      - name: Inspect bundled runtime versions
+        run: |
+          $rc = Get-ChildItem -Path "src\Dryline.App\bin\Release" -Recurse -Filter "Dryline.runtimeconfig.json" |
+            Where-Object { $_.FullName -like "*win-x64*" } | Select-Object -First 1
+          if ($rc) {
+            Write-Host "=== $($rc.FullName) ==="
+            Get-Content -LiteralPath $rc.FullName -Raw | Write-Host
+          }
+
+      - name: Stage release archives and SHA-256 checksums
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $out = New-Item -ItemType Directory -Path "artifacts\release" -Force
+          $exeSrc = "publish\Dryline-win-x64\Dryline.exe"
+          if (!(Test-Path $exeSrc)) { throw "Published Dryline.exe not found." }
+
+          $exeDst = Join-Path $out "Dryline-$env:VERSION-win-x64.exe"
+          Copy-Item -LiteralPath $exeSrc -Destination $exeDst
+
+          $zipStage = New-Item -ItemType Directory -Path (Join-Path $out "zip-stage") -Force
+          Copy-Item -LiteralPath $exeSrc -Destination (Join-Path $zipStage "Dryline.exe")
+          Copy-Item -LiteralPath "LICENSE" -Destination (Join-Path $zipStage "LICENSE")
+          Copy-Item -LiteralPath "THIRD_PARTY_NOTICES.md" -Destination (Join-Path $zipStage "THIRD_PARTY_NOTICES.md")
+          $zipDst = Join-Path $out "Dryline-$env:VERSION-win-x64.zip"
+          Compress-Archive -Path (Join-Path $zipStage "*") -DestinationPath $zipDst -Force
+
+          $hashes = foreach ($file in @($zipDst, $exeDst)) {
+            $h = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$h  $(Split-Path -Leaf $file)"
+          }
+          Set-Content -LiteralPath (Join-Path $out "SHA256SUMS.txt") -Value $hashes -Encoding ascii
+          Get-Content -LiteralPath (Join-Path $out "SHA256SUMS.txt") | Write-Host
+
+      - name: Create draft pre-release on GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          $notes = @"
+          ## Dryline $env:VERSION (Windows x64 Preview)
+
+          - **Supported OS**: Windows 10 (build 19041+) / Windows 11 (x64). ARM64 is not included in this release.
+          - **Self-contained**: No separate .NET runtime installation required.
+          - **Unsigned preview binary**: This preview executable is currently unsigned, so Windows SmartScreen may show an unrecognized-app prompt on first launch. Verify integrity against `SHA256SUMS.txt` below.
+          - **Local OCR note**: Background text search uses Windows OCR and requires an installed Windows OCR language pack; unpackaged builds are not officially guaranteed by Microsoft for `Windows.Media.Ocr` on every setup.
+
+          See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for full details.
+          "@
+          $notesFile = "artifacts\release\release-notes.md"
+          Set-Content -LiteralPath $notesFile -Value $notes -Encoding utf8
+
+          gh release create "$env:TAG" `
+            "artifacts\release\Dryline-$env:VERSION-win-x64.zip" `
+            "artifacts\release\Dryline-$env:VERSION-win-x64.exe" `
+            "artifacts\release\SHA256SUMS.txt" `
+            --draft `
+            --prerelease `
+            --title "Dryline $env:VERSION" `
+            --notes-file $notesFile

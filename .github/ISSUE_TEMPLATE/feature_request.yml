@@ -1,0 +1,23 @@
+name: Feature request
+description: Suggest an improvement that fits Dryline's focused screenshot workflow
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dryline aims to stay focused on fast screenshot capture and cross-window retrieval (no text/URL clipboard manager, cloud sync, or telemetry).
+  - type: textarea
+    id: problem
+    attributes:
+      label: What workflow problem does this solve?
+      description: Describe the real screenshot retrieval or capture task where you get stuck today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: How should this work without adding clutter to the clothesline?
+    validations:
+      required: true

@@ -1,0 +1,197 @@
+<Application x:Class="Dryline.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=mscorlib"
+             xmlns:views="clr-namespace:Dryline.App.Views"
+             ShutdownMode="OnExplicitShutdown">
+    <Application.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <views:FilePathToFrozenImageConverter x:Key="FilePathToImage" />
+
+        <!-- Dynamic Theme Tokens (updated live by ThemeManager.Apply) -->
+        <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#F51A1D24" />
+        <SolidColorBrush x:Key="MenuBorderBrush" Color="#2EFFFFFF" />
+        <SolidColorBrush x:Key="MenuTextBrush" Color="#EFF2F7" />
+        <SolidColorBrush x:Key="MenuMutedTextBrush" Color="#7E8898" />
+        <SolidColorBrush x:Key="MenuHoverBrush" Color="#1EFFFFFF" />
+        <SolidColorBrush x:Key="MenuHoverTextBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="MenuSeparatorBrush" Color="#1CFFFFFF" />
+        <SolidColorBrush x:Key="MenuDisabledBrush" Color="#5C6574" />
+        <SolidColorBrush x:Key="AccentCheckBrush" Color="#89B4FF" />
+        <sys:Double x:Key="MenuShadowOpacity">0.44</sys:Double>
+
+        <SolidColorBrush x:Key="SurfaceWindowBrush" Color="#161920" />
+        <SolidColorBrush x:Key="SurfaceCardBrush" Color="#1E222B" />
+        <SolidColorBrush x:Key="SurfaceCardBorderBrush" Color="#1EFFFFFF" />
+        <SolidColorBrush x:Key="SurfaceControlBrush" Color="#18FFFFFF" />
+        <SolidColorBrush x:Key="SurfaceControlBorderBrush" Color="#2AFFFFFF" />
+        <SolidColorBrush x:Key="SurfaceControlHoverBrush" Color="#26FFFFFF" />
+        <SolidColorBrush x:Key="SurfacePillTrackBrush" Color="#12151B" />
+        <SolidColorBrush x:Key="SurfacePillTrackBorderBrush" Color="#18FFFFFF" />
+        <SolidColorBrush x:Key="SurfacePillActiveBrush" Color="#2B3344" />
+        <SolidColorBrush x:Key="SurfacePillActiveBorderBrush" Color="#42B6CEFF" />
+        <SolidColorBrush x:Key="SurfacePillHoverBrush" Color="#14FFFFFF" />
+
+        <SolidColorBrush x:Key="TextPrimaryBrush" Color="#F3F6FB" />
+        <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C2CAD8" />
+        <SolidColorBrush x:Key="TextMutedBrush" Color="#8A94A6" />
+        <SolidColorBrush x:Key="AccentPrimaryBrush" Color="#E8EEF7" />
+        <SolidColorBrush x:Key="AccentPrimaryHoverBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="TextOnAccentBrush" Color="#12151C" />
+        <SolidColorBrush x:Key="AccentBlueBrush" Color="#7CAAFF" />
+        <SolidColorBrush x:Key="AccentLinkBrush" Color="#8FAEE6" />
+        <SolidColorBrush x:Key="WarningTextBrush" Color="#F2B880" />
+        <SolidColorBrush x:Key="DangerTextBrush" Color="#F08A8A" />
+        <SolidColorBrush x:Key="SliderTrackBrush" Color="#26FFFFFF" />
+        <SolidColorBrush x:Key="SwitchOffBrush" Color="#24FFFFFF" />
+        <SolidColorBrush x:Key="SwitchOnBrush" Color="#5B92F7" />
+        <SolidColorBrush x:Key="SwitchThumbBrush" Color="#FAFCFF" />
+
+        <SolidColorBrush x:Key="SearchCapsuleBgBrush" Color="#E21A1C22" />
+        <SolidColorBrush x:Key="SearchCapsuleBorderBrush" Color="#3CFFFFFF" />
+        <SolidColorBrush x:Key="SearchCapsuleTextBrush" Color="#F3F5F8" />
+        <SolidColorBrush x:Key="SearchCapsuleIconBrush" Color="#94A0B2" />
+
+        <SolidColorBrush x:Key="TopEdgeHintBgBrush" Color="#78FFFFFF" />
+        <SolidColorBrush x:Key="TopEdgeHintBorderBrush" Color="#44000000" />
+
+        <!-- Dynamic Localization Tokens (updated live by LocalizationManager.Apply) -->
+        <sys:String x:Key="StrSettingsWindowTitle">Dryline 偏好设置</sys:String>
+        <sys:String x:Key="StrSectionAppearance">外观与唤出</sys:String>
+        <sys:String x:Key="StrLabelTheme">界面主题</sys:String>
+        <sys:String x:Key="StrThemeSystem">跟随系统</sys:String>
+        <sys:String x:Key="StrThemeLight">浅色</sys:String>
+        <sys:String x:Key="StrThemeDark">深色</sys:String>
+        <sys:String x:Key="StrLabelLanguage">界面语言</sys:String>
+        <sys:String x:Key="StrLanguageSystem">跟随系统</sys:String>
+        <sys:String x:Key="StrLanguageChinese">中文</sys:String>
+        <sys:String x:Key="StrLanguageEnglish">English</sys:String>
+        <sys:String x:Key="StrLabelTriggerMode">顶边触发</sys:String>
+        <sys:String x:Key="StrTriggerShortDwell">短驻留</sys:String>
+        <sys:String x:Key="StrTriggerEdgePush">顶边轻推</sys:String>
+        <sys:String x:Key="StrLabelDwellDelay">驻留时长</sys:String>
+        <sys:String x:Key="StrSectionHotKeys">全局快捷键</sys:String>
+        <sys:String x:Key="StrActionResetDefault">恢复默认</sys:String>
+        <sys:String x:Key="StrHotKeyCapture">选区截图</sys:String>
+        <sys:String x:Key="StrHotKeyToggle">展开 / 收起</sys:String>
+        <sys:String x:Key="StrHotKeySearch">OCR 搜索</sys:String>
+        <sys:String x:Key="StrSectionBehavior">悬挂与行为</sys:String>
+        <sys:String x:Key="StrLabelUnpinnedLimit">未固定上限</sys:String>
+        <sys:String x:Key="StrCapacityUnlimited">不限</sys:String>
+        <sys:String x:Key="StrBehaviorStartup">开机自动启动</sys:String>
+        <sys:String x:Key="StrBehaviorAutoCopy">选区截图后自动复制到剪贴板</sys:String>
+        <sys:String x:Key="StrBehaviorWatchFolder">自动收录系统截图目录</sys:String>
+        <sys:String x:Key="StrActionCancel">取消</sys:String>
+        <sys:String x:Key="StrActionSave">保存</sys:String>
+
+        <!-- Adaptive Windows 11 Fluent ContextMenu -->
+        <Style TargetType="{x:Type ContextMenu}">
+            <Setter Property="SnapsToDevicePixels" Value="True" />
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="HasDropShadow" Value="False" />
+            <Setter Property="Background" Value="{DynamicResource MenuBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource MenuBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuTextBrush}" />
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ContextMenu}">
+                        <Border Margin="16"
+                                Padding="5"
+                                CornerRadius="10"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#000000"
+                                                  BlurRadius="20"
+                                                  ShadowDepth="5"
+                                                  Opacity="{DynamicResource MenuShadowOpacity}" />
+                            </Border.Effect>
+                            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Separator inside ContextMenu -->
+        <Style TargetType="{x:Type Separator}">
+            <Setter Property="Margin" Value="8,4,8,4" />
+            <Setter Property="Height" Value="1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Separator}">
+                        <Border Height="1" Background="{DynamicResource MenuSeparatorBrush}" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Modern Fluent MenuItem -->
+        <Style TargetType="{x:Type MenuItem}">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Foreground" Value="{DynamicResource MenuTextBrush}" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="10,7,14,7" />
+            <Setter Property="MinWidth" Value="182" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type MenuItem}">
+                        <Border x:Name="ItemBorder"
+                                CornerRadius="6"
+                                Background="{TemplateBinding Background}"
+                                Padding="{TemplateBinding Padding}"
+                                Margin="0,1">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Clean check dot for checkable items -->
+                                <TextBlock x:Name="CheckGlyph"
+                                           Grid.Column="0"
+                                           Text="✓"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource AccentCheckBrush}"
+                                           VerticalAlignment="Center"
+                                           HorizontalAlignment="Left"
+                                           Visibility="Collapsed" />
+
+                                <ContentPresenter Grid.Column="1"
+                                                  ContentSource="Header"
+                                                  RecognizesAccessKey="True"
+                                                  VerticalAlignment="Center" />
+
+                                <TextBlock Grid.Column="2"
+                                           Text="{TemplateBinding InputGestureText}"
+                                           Foreground="{DynamicResource MenuMutedTextBrush}"
+                                           FontSize="11"
+                                           FontFamily="Consolas, Segoe UI"
+                                           Margin="18,0,0,0"
+                                           VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="CheckGlyph" Property="Visibility" Value="Visible" />
+                            </Trigger>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="ItemBorder" Property="Background" Value="{DynamicResource MenuHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource MenuHoverTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{DynamicResource MenuDisabledBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Application.Resources>
+</Application>

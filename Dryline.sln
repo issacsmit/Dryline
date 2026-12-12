@@ -1,0 +1,84 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.12.35527.113
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A1000001-0000-0000-8000-000000000001}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{A1000002-0000-0000-8000-000000000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dryline.Core", "src\Dryline.Core\Dryline.Core.csproj", "{D1000001-1111-4000-8000-000000000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dryline.Platform", "src\Dryline.Platform\Dryline.Platform.csproj", "{D1000002-1111-4000-8000-000000000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dryline.ViewModel", "src\Dryline.ViewModel\Dryline.ViewModel.csproj", "{D1000003-1111-4000-8000-000000000003}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dryline.App", "src\Dryline.App\Dryline.App.csproj", "{D1000004-1111-4000-8000-000000000004}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dryline.Core.Tests", "tests\Dryline.Core.Tests\Dryline.Core.Tests.csproj", "{D2000001-1111-4000-8000-000000000001}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dryline.ViewModel.Tests", "tests\Dryline.ViewModel.Tests\Dryline.ViewModel.Tests.csproj", "{D2000002-1111-4000-8000-000000000002}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dryline.Platform.Tests", "tests\Dryline.Platform.Tests\Dryline.Platform.Tests.csproj", "{F2D9A763-0BB4-40DC-95F0-41B6799017F3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dryline.Robustness.Tests", "tests\Dryline.Robustness.Tests\Dryline.Robustness.Tests.csproj", "{33CAB911-531A-4BD2-8A42-DA26F628BFC9}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Dryline.Platform.Robustness.Tests", "tests\Dryline.Platform.Robustness.Tests\Dryline.Platform.Robustness.Tests.csproj", "{37E8FC7D-7BDD-4884-B209-D1FD4CCA3259}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{D1000001-1111-4000-8000-000000000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1000001-1111-4000-8000-000000000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1000001-1111-4000-8000-000000000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1000001-1111-4000-8000-000000000001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1000002-1111-4000-8000-000000000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1000002-1111-4000-8000-000000000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1000002-1111-4000-8000-000000000002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1000002-1111-4000-8000-000000000002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1000003-1111-4000-8000-000000000003}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1000003-1111-4000-8000-000000000003}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1000003-1111-4000-8000-000000000003}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1000003-1111-4000-8000-000000000003}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1000004-1111-4000-8000-000000000004}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1000004-1111-4000-8000-000000000004}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1000004-1111-4000-8000-000000000004}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1000004-1111-4000-8000-000000000004}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D2000001-1111-4000-8000-000000000001}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D2000001-1111-4000-8000-000000000001}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D2000001-1111-4000-8000-000000000001}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D2000001-1111-4000-8000-000000000001}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D2000002-1111-4000-8000-000000000002}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D2000002-1111-4000-8000-000000000002}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D2000002-1111-4000-8000-000000000002}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D2000002-1111-4000-8000-000000000002}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F2D9A763-0BB4-40DC-95F0-41B6799017F3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F2D9A763-0BB4-40DC-95F0-41B6799017F3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F2D9A763-0BB4-40DC-95F0-41B6799017F3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F2D9A763-0BB4-40DC-95F0-41B6799017F3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{33CAB911-531A-4BD2-8A42-DA26F628BFC9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{33CAB911-531A-4BD2-8A42-DA26F628BFC9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{33CAB911-531A-4BD2-8A42-DA26F628BFC9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{33CAB911-531A-4BD2-8A42-DA26F628BFC9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{37E8FC7D-7BDD-4884-B209-D1FD4CCA3259}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37E8FC7D-7BDD-4884-B209-D1FD4CCA3259}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{37E8FC7D-7BDD-4884-B209-D1FD4CCA3259}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{37E8FC7D-7BDD-4884-B209-D1FD4CCA3259}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{D1000001-1111-4000-8000-000000000001} = {A1000001-0000-0000-8000-000000000001}
+		{D1000002-1111-4000-8000-000000000002} = {A1000001-0000-0000-8000-000000000001}
+		{D1000003-1111-4000-8000-000000000003} = {A1000001-0000-0000-8000-000000000001}
+		{D1000004-1111-4000-8000-000000000004} = {A1000001-0000-0000-8000-000000000001}
+		{D2000001-1111-4000-8000-000000000001} = {A1000002-0000-0000-8000-000000000002}
+		{D2000002-1111-4000-8000-000000000002} = {A1000002-0000-0000-8000-000000000002}
+		{F2D9A763-0BB4-40DC-95F0-41B6799017F3} = {A1000002-0000-0000-8000-000000000002}
+		{33CAB911-531A-4BD2-8A42-DA26F628BFC9} = {A1000002-0000-0000-8000-000000000002}
+		{37E8FC7D-7BDD-4884-B209-D1FD4CCA3259} = {A1000002-0000-0000-8000-000000000002}
+	EndGlobalSection
+EndGlobal

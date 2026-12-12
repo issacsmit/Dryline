@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppInstaller xmlns="http://schemas.microsoft.com/appx/appinstaller/2018"
+              Version="1.0.0.0" Uri="https://example.invalid/Dryline.appinstaller">
+  <MainPackage Name="Dryline.LocalPreview" Publisher="CN=Dryline Local Preview"
+               ProcessorArchitecture="x64" Version="1.0.0.0" Uri="https://example.invalid/Dryline.msix"/>
+  <UpdateSettings>
+    <OnLaunch HoursBetweenUpdateChecks="24" ShowPrompt="true" UpdateBlocksActivation="false"/>
+  </UpdateSettings>
+</AppInstaller>

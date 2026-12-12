@@ -1,0 +1,718 @@
+<Window x:Class="Dryline.App.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="{DynamicResource StrSettingsWindowTitle}"
+        Width="444"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="False"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Background="{DynamicResource SurfaceWindowBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI"
+        PreviewKeyDown="OnWindowPreviewKeyDown">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            ResizeBorderThickness="0"
+                            GlassFrameThickness="1"
+                            CornerRadius="0" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="TextAction" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource AccentLinkBrush}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <TextBlock x:Name="Label" Text="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}"
+                                   FontSize="{TemplateBinding FontSize}" Padding="0,2" TextWrapping="Wrap"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Label" Property="TextDecorations" Value="Underline"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="{x:Type ScrollBar}">
+            <Setter Property="Width" Value="12"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ScrollBar}">
+                        <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True" Margin="5,0,0,0">
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="{DynamicResource TextMutedBrush}" CornerRadius="4" Opacity="0.48"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <!-- Agent Reasoning-Effort Style Segmented Pill RadioButton -->
+        <Style x:Key="SegmentedPillRadio" TargetType="{x:Type RadioButton}">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="Medium" />
+            <Setter Property="Padding" Value="10,4.5" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type RadioButton}">
+                        <Border x:Name="PillBorder"
+                                CornerRadius="6"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource SurfacePillHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="PillBorder" Property="Background" Value="{DynamicResource SurfacePillActiveBrush}" />
+                                <Setter TargetName="PillBorder" Property="BorderBrush" Value="{DynamicResource SurfacePillActiveBorderBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                                <Setter Property="FontWeight" Value="SemiBold" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Clean Pill Toggle Switch -->
+        <Style x:Key="FluentToggleSwitch" TargetType="{x:Type CheckBox}">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ContentPresenter Grid.Column="0"
+                                              VerticalAlignment="Center"
+                                              HorizontalAlignment="Left"
+                                              Margin="0,0,12,0" />
+                            <Border x:Name="Track"
+                                    Grid.Column="1"
+                                    Width="34"
+                                    Height="19"
+                                    CornerRadius="9.5"
+                                    Background="{DynamicResource SwitchOffBrush}"
+                                    VerticalAlignment="Center">
+                                <Ellipse x:Name="Thumb"
+                                         Width="13"
+                                         Height="13"
+                                         Fill="{DynamicResource SwitchThumbBrush}"
+                                         HorizontalAlignment="Left"
+                                         VerticalAlignment="Center"
+                                         Margin="3,0,0,0" />
+                            </Border>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource SwitchOnBrush}" />
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,3,0" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Thin Modern Fluent Slider -->
+        <Style x:Key="FluentSliderStyle" TargetType="{x:Type Slider}">
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Slider}">
+                        <Grid VerticalAlignment="Center" Height="20" Background="Transparent">
+                            <Border Height="3.5"
+                                    CornerRadius="1.75"
+                                    Background="{DynamicResource SliderTrackBrush}"
+                                    VerticalAlignment="Center" />
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="3.5"
+                                                        CornerRadius="1.75,0,0,1.75"
+                                                        Background="{DynamicResource AccentBlueBrush}"
+                                                        VerticalAlignment="Center" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge" Focusable="False">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent" Height="16" />
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="14" Height="14">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border x:Name="ThumbCircle"
+                                                        Width="14"
+                                                        Height="14"
+                                                        CornerRadius="7"
+                                                        Background="{DynamicResource SurfaceCardBrush}"
+                                                        BorderBrush="{DynamicResource AccentBlueBrush}"
+                                                        BorderThickness="2" />
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="ThumbCircle" Property="BorderThickness" Value="2.5" />
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Rounded Hotkey Button -->
+        <Style x:Key="HotKeyPillButton" TargetType="{x:Type Button}">
+            <Setter Property="MinWidth" Value="108" />
+            <Setter Property="Padding" Value="11,4.5" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontFamily" Value="Consolas, Segoe UI" />
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SurfaceControlBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SurfaceControlBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="BtnBorder"
+                                CornerRadius="7"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="BtnBorder" Property="Background" Value="{DynamicResource SurfaceControlHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Clean Action Button -->
+        <Style x:Key="ActionButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="ActBorder"
+                                CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ActBorder" Property="Opacity" Value="0.88" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Subtle Close Button -->
+        <Style x:Key="CloseIconButtonStyle" TargetType="{x:Type Button}">
+            <Setter Property="Width" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="CloseBg" CornerRadius="7" Background="{TemplateBinding Background}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="0,-1,0,0" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="CloseBg" Property="Background" Value="{DynamicResource SurfaceControlHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- Root drag surface (any blank space drags the window cleanly) -->
+    <Border Background="{DynamicResource SurfaceWindowBrush}"
+            Padding="22,18,22,20"
+            MouseLeftButtonDown="OnSurfaceMouseLeftButtonDown">
+        <DockPanel>
+            <!-- Header -->
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+                <TextBlock Text="Dryline"
+                           Foreground="{DynamicResource TextPrimaryBrush}"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center" />
+                <Button Content="×"
+                        HorizontalAlignment="Right"
+                        Style="{StaticResource CloseIconButtonStyle}"
+                        Click="OnCloseClick" />
+            </Grid>
+
+            <Grid DockPanel.Dock="Bottom" Margin="0,16,0,0">
+                <StackPanel x:Name="VersionArea" HorizontalAlignment="Left" VerticalAlignment="Center" MaxWidth="190">
+                    <TextBlock x:Name="VersionLabel" Foreground="{DynamicResource TextMutedBrush}" FontSize="11.5"/>
+                    <Button x:Name="UpdateAction" Click="OnUpdate" FontSize="11.5" Style="{StaticResource TextAction}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="CancelButton" Content="{DynamicResource StrActionCancel}" Padding="16,6.5" Margin="0,0,8,0"
+                            Foreground="{DynamicResource TextSecondaryBrush}" Background="{DynamicResource SurfaceControlBrush}"
+                            BorderBrush="{DynamicResource SurfaceControlBorderBrush}" BorderThickness="1"
+                            Style="{StaticResource ActionButtonStyle}" Click="OnCloseClick" />
+                    <Button x:Name="SaveButton" Content="{DynamicResource StrActionSave}" Padding="20,6.5" IsDefault="True"
+                            Foreground="{DynamicResource TextOnAccentBrush}" FontWeight="SemiBold"
+                            Background="{DynamicResource AccentPrimaryBrush}" BorderThickness="0"
+                            Style="{StaticResource ActionButtonStyle}" Click="OnSaveClick" />
+                </StackPanel>
+            </Grid>
+
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+              <StackPanel>
+                <StackPanel x:Name="Welcome" Visibility="Collapsed" Margin="0,0,0,21">
+                    <Viewbox Height="72" Stretch="Uniform" Margin="0,0,0,10" IsHitTestVisible="False">
+                        <Canvas Width="370" Height="72">
+                            <Path Data="M0,5 Q185,41 370,5" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.2" Opacity="0.75"/>
+                            <Border Canvas.Left="155" Canvas.Top="22" Width="60" Height="43" Background="{DynamicResource SurfaceCardBrush}"
+                                    CornerRadius="7" BorderThickness="1" BorderBrush="{DynamicResource SurfaceControlBorderBrush}"
+                                    RenderTransformOrigin="0.5,0"><Border.RenderTransform><RotateTransform Angle="-5"/></Border.RenderTransform>
+                                <Path Data="M17,20 v-6 h7 M34,14 h7 v6 M41,26 v6 h-7 M24,32 h-7 v-6"
+                                      Stroke="{DynamicResource AccentLinkBrush}" StrokeThickness="1.7" StrokeLineJoin="Round"/>
+                            </Border>
+                            <Border Canvas.Left="181" Canvas.Top="12" CornerRadius="3" Width="8" Height="21"
+                                    Background="#FFBD72" BorderBrush="#5C89532D" BorderThickness="0.8">
+                                <Ellipse Width="3.5" Height="3.5" Fill="#AC7747"/>
+                            </Border>
+                        </Canvas>
+                    </Viewbox>
+                    <TextBlock Text="{DynamicResource StrWelcome}" FontSize="21" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="WelcomeHint" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"
+                               TextAlignment="Center" FontSize="13" Margin="0,8,0,0" />
+                </StackPanel>
+                <TextBlock Text="{DynamicResource StrSources}" Foreground="{DynamicResource TextMutedBrush}"
+                           FontSize="11.5" FontWeight="Medium" Margin="2,0,0,7"/>
+                <Border CornerRadius="11" Background="{DynamicResource SurfaceCardBrush}" BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                        BorderThickness="1" Padding="14,12">
+                    <StackPanel>
+                        <CheckBox x:Name="CheckWatchFolder" Content="{DynamicResource StrBehaviorWatchFolder}"
+                                  Click="OnFolderToggled" Style="{StaticResource FluentToggleSwitch}"/>
+                        <Button x:Name="FolderButton" Background="Transparent" BorderThickness="0" Margin="0,4,0,0"
+                                HorizontalContentAlignment="Stretch" Cursor="Hand" Click="OnChooseFolder">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="PathSurface" Background="Transparent" CornerRadius="4" Padding="0,2">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="PathSurface" Property="Background" Value="{DynamicResource SurfaceControlHoverBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <DockPanel LastChildFill="True">
+                                <TextBlock Text="{DynamicResource StrChoose}" DockPanel.Dock="Right" FontSize="12"
+                                           Foreground="{DynamicResource AccentLinkBrush}" Margin="10,0,0,0"/>
+                                <TextBlock x:Name="FolderPath" FontSize="12" TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                            </DockPanel>
+                        </Button>
+                        <Border Height="1" Background="{DynamicResource MenuSeparatorBrush}" Margin="0,11"/>
+                        <CheckBox x:Name="CheckClipboard" Content="{DynamicResource StrWatchClipboard}" Style="{StaticResource FluentToggleSwitch}"/>
+                        <TextBlock Text="{DynamicResource StrClipboardHint}" FontSize="12" TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+                <TextBlock x:Name="SourceNotice" Margin="2,8,2,0" FontSize="12" TextWrapping="Wrap" Visibility="Collapsed"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+                <StackPanel x:Name="Preferences" Margin="0,14,0,0">
+            <!-- Section 1: Appearance & Reveal -->
+            <TextBlock Text="{DynamicResource StrSectionAppearance}"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       FontSize="11.5"
+                       FontWeight="Medium"
+                       Margin="2,0,0,7" />
+            <Border CornerRadius="11"
+                    Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    Padding="14,12"
+                    Margin="0,0,0,14">
+                <StackPanel>
+                    <!-- Theme mode segmented selector -->
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock Text="{DynamicResource StrLabelTheme}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center" />
+                        <Border HorizontalAlignment="Right"
+                                CornerRadius="8"
+                                Padding="2.5"
+                                Background="{DynamicResource SurfacePillTrackBrush}"
+                                BorderBrush="{DynamicResource SurfacePillTrackBorderBrush}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RadioThemeSystem"
+                                             GroupName="ThemeModeGroup"
+                                             Content="{DynamicResource StrThemeSystem}"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnThemeModeChanged" />
+                                <RadioButton x:Name="RadioThemeLight"
+                                             GroupName="ThemeModeGroup"
+                                             Content="{DynamicResource StrThemeLight}"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnThemeModeChanged" />
+                                <RadioButton x:Name="RadioThemeDark"
+                                             GroupName="ThemeModeGroup"
+                                             Content="{DynamicResource StrThemeDark}"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnThemeModeChanged" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Language mode segmented selector -->
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock Text="{DynamicResource StrLabelLanguage}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center" />
+                        <Border HorizontalAlignment="Right"
+                                CornerRadius="8"
+                                Padding="2.5"
+                                Background="{DynamicResource SurfacePillTrackBrush}"
+                                BorderBrush="{DynamicResource SurfacePillTrackBorderBrush}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RadioLanguageSystem"
+                                             GroupName="LanguageModeGroup"
+                                             Content="{DynamicResource StrLanguageSystem}"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnLanguageModeChanged" />
+                                <RadioButton x:Name="RadioLanguageChinese"
+                                             GroupName="LanguageModeGroup"
+                                             Content="{DynamicResource StrLanguageChinese}"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnLanguageModeChanged" />
+                                <RadioButton x:Name="RadioLanguageEnglish"
+                                             GroupName="LanguageModeGroup"
+                                             Content="{DynamicResource StrLanguageEnglish}"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnLanguageModeChanged" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Trigger mode segmented selector -->
+                    <Grid Margin="0,0,0,10">
+                        <TextBlock Text="{DynamicResource StrLabelTriggerMode}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center" />
+                        <Border HorizontalAlignment="Right"
+                                CornerRadius="8"
+                                Padding="2.5"
+                                Background="{DynamicResource SurfacePillTrackBrush}"
+                                BorderBrush="{DynamicResource SurfacePillTrackBorderBrush}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RadioShortDwell"
+                                             GroupName="TriggerModeGroup"
+                                             Content="{DynamicResource StrTriggerShortDwell}"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnTriggerModeChanged" />
+                                <RadioButton x:Name="RadioEdgePush"
+                                             GroupName="TriggerModeGroup"
+                                             Content="{DynamicResource StrTriggerEdgePush}"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnTriggerModeChanged" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Dwell delay slider -->
+                    <Grid x:Name="DwellRow">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="46" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{DynamicResource StrLabelDwellDelay}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,14,0" />
+                        <Slider x:Name="SliderDwellMs"
+                                Grid.Column="1"
+                                Minimum="100"
+                                Maximum="400"
+                                TickFrequency="20"
+                                IsSnapToTickEnabled="True"
+                                VerticalAlignment="Center"
+                                Style="{StaticResource FluentSliderStyle}"
+                                ValueChanged="OnDwellChanged" />
+                        <TextBlock x:Name="TextDwellMs"
+                                   Grid.Column="2"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   FontSize="12"
+                                   FontFamily="Consolas, Segoe UI"
+                                   HorizontalAlignment="Right"
+                                   VerticalAlignment="Center" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Section 2: Hotkeys -->
+            <Grid Margin="2,0,2,7">
+                <TextBlock Text="{DynamicResource StrSectionHotKeys}"
+                           Foreground="{DynamicResource TextMutedBrush}"
+                           FontSize="11.5"
+                           FontWeight="Medium"
+                           VerticalAlignment="Center" />
+                <Button Content="{DynamicResource StrActionResetDefault}"
+                        HorizontalAlignment="Right"
+                        Background="Transparent"
+                        Foreground="{DynamicResource AccentLinkBrush}"
+                        BorderThickness="0"
+                        FontSize="11.5"
+                        Cursor="Hand"
+                        Click="OnResetHotKeysClick">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <TextBlock Text="{TemplateBinding Content}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       FontSize="{TemplateBinding FontSize}" />
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </Grid>
+            <Border CornerRadius="11"
+                    Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    Padding="14,10"
+                    Margin="0,0,0,14">
+                <StackPanel>
+                    <Grid Margin="0,3">
+                        <TextBlock Text="{DynamicResource StrHotKeyCapture}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="BtnCaptureHotKey"
+                                HorizontalAlignment="Right"
+                                Style="{StaticResource HotKeyPillButton}"
+                                Click="OnRecordCaptureHotKeyClick" />
+                    </Grid>
+                    <Grid Margin="0,5">
+                        <TextBlock Text="{DynamicResource StrHotKeyToggle}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="BtnToggleHotKey"
+                                HorizontalAlignment="Right"
+                                Style="{StaticResource HotKeyPillButton}"
+                                Click="OnRecordToggleHotKeyClick" />
+                    </Grid>
+                    <Grid Margin="0,3">
+                        <TextBlock Text="{DynamicResource StrHotKeySearch}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center" />
+                        <Button x:Name="BtnSearchHotKey"
+                                HorizontalAlignment="Right"
+                                Style="{StaticResource HotKeyPillButton}"
+                                Click="OnRecordSearchHotKeyClick" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <TextBlock x:Name="HotKeyNotice"
+                       Margin="2,-8,2,12"
+                       FontSize="11.5"
+                       TextWrapping="Wrap"
+                       Visibility="Collapsed"
+                       Foreground="{DynamicResource WarningTextBrush}" />
+
+            <!-- Section 3: Capacity & Daily Behavior -->
+            <TextBlock Text="{DynamicResource StrSectionBehavior}"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       FontSize="11.5"
+                       FontWeight="Medium"
+                       Margin="2,0,0,7" />
+            <Border CornerRadius="11"
+                    Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    Padding="14,12">
+                <StackPanel>
+                    <!-- Effort-style segmented selector for hanging capacity -->
+                    <Grid Margin="0,0,0,12">
+                        <TextBlock Text="{DynamicResource StrLabelUnpinnedLimit}"
+                                   Foreground="{DynamicResource TextPrimaryBrush}"
+                                   FontSize="12.5"
+                                   VerticalAlignment="Center" />
+                        <Border HorizontalAlignment="Right"
+                                CornerRadius="8"
+                                Padding="2.5"
+                                Background="{DynamicResource SurfacePillTrackBrush}"
+                                BorderBrush="{DynamicResource SurfacePillTrackBorderBrush}"
+                                BorderThickness="1">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="RadioCap12"
+                                             GroupName="CapacityGroup"
+                                             Tag="12"
+                                             Content="12"
+                                             Padding="9,4.5"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnCapacityOptionChanged" />
+                                <RadioButton x:Name="RadioCap24"
+                                             GroupName="CapacityGroup"
+                                             Tag="24"
+                                             Content="24"
+                                             Padding="9,4.5"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnCapacityOptionChanged" />
+                                <RadioButton x:Name="RadioCap36"
+                                             GroupName="CapacityGroup"
+                                             Tag="36"
+                                             Content="36"
+                                             Padding="9,4.5"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnCapacityOptionChanged" />
+                                <RadioButton x:Name="RadioCap48"
+                                             GroupName="CapacityGroup"
+                                             Tag="48"
+                                             Content="48"
+                                             Padding="9,4.5"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnCapacityOptionChanged" />
+                                <RadioButton x:Name="RadioCapUnlimited"
+                                             GroupName="CapacityGroup"
+                                             Tag="0"
+                                             Content="{DynamicResource StrCapacityUnlimited}"
+                                             Padding="9,4.5"
+                                             Style="{StaticResource SegmentedPillRadio}"
+                                             Checked="OnCapacityOptionChanged" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <Border Height="1"
+                            Background="{DynamicResource MenuSeparatorBrush}"
+                            Margin="0,0,0,10" />
+
+                    <Button x:Name="ManageStartup" Click="OnManageStartup" Content="{DynamicResource StrManageStartup}"
+                            Visibility="Collapsed" Style="{StaticResource TextAction}" Margin="0,2,0,9"/>
+                    <CheckBox x:Name="CheckStartup"
+                              Content="{DynamicResource StrBehaviorStartup}"
+                              Style="{StaticResource FluentToggleSwitch}"
+                              Margin="0,2,0,9" />
+                    <CheckBox x:Name="CheckAutoCopy"
+                              Content="{DynamicResource StrBehaviorAutoCopy}"
+                              Style="{StaticResource FluentToggleSwitch}"
+                              Margin="0,0,0,9" />
+                    <CheckBox x:Name="CheckReveal"
+                              Content="{DynamicResource StrReveal}"
+                              Style="{StaticResource FluentToggleSwitch}"
+                              Margin="0,0,0,1" />
+                </StackPanel>
+            </Border>
+
+            <!-- Section 4: Local Data & Uninstall -->
+            <TextBlock Text="{DynamicResource StrSectionData}"
+                       Foreground="{DynamicResource TextMutedBrush}"
+                       FontSize="11.5"
+                       FontWeight="Medium"
+                       Margin="2,14,0,7" />
+            <Border CornerRadius="11"
+                    Background="{DynamicResource SurfaceCardBrush}"
+                    BorderBrush="{DynamicResource SurfaceCardBorderBrush}"
+                    BorderThickness="1"
+                    Padding="14,10">
+                <StackPanel>
+                    <DockPanel>
+                        <TextBlock x:Name="DataStatusText"
+                                   DockPanel.Dock="Right"
+                                   FontSize="11.5"
+                                   VerticalAlignment="Center"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Visibility="Collapsed" />
+                        <Button x:Name="ClearHistoryButton"
+                                Content="{DynamicResource StrClearHistory}"
+                                FontSize="12.5"
+                                Style="{StaticResource TextAction}"
+                                Click="OnClearHistoryClick" />
+                    </DockPanel>
+                    <Border Height="1"
+                            Background="{DynamicResource MenuSeparatorBrush}"
+                            Margin="0,9" />
+                    <Button x:Name="UninstallButton"
+                            Content="{DynamicResource StrUninstallAction}"
+                            FontSize="12.5"
+                            Foreground="{DynamicResource DangerTextBrush}"
+                            Style="{StaticResource TextAction}"
+                            Click="OnUninstallClick" />
+                </StackPanel>
+            </Border>
+
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</Window>
