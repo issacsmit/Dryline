@@ -1,10 +1,10 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
-using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using Dryline.Core.Models;
 using Dryline.Platform.Windowing;
@@ -13,16 +13,21 @@ namespace Dryline.App.Views;
 
 public partial class HoldWindow : Window
 {
-    internal const double FrameChromeDip = 24.0;
+    internal const double FrameChromeWidthDip = LayeredHoldSurface.FrameChromeWidthDip;
+    internal const double FrameChromeHeightDip = LayeredHoldSurface.FrameChromeHeightDip;
     internal const double MinWindowDipWidth = 124.0;
     internal const double MinWindowDipHeight = 88.0;
     internal const double MinZoomLimit = 0.25;
     internal const double MaxZoomLimit = 4.0;
     internal const double ZoomFactorPerNotch = 1.12;
     internal const double OpacityStepPerNotch = 0.08;
-    internal const double ZoomSmoothingRate = 24.0;
+    internal const double ZoomSmoothingRate = 28.0;
     internal const double ZoomSettleEpsilon = 0.0015;
+    internal const double CascadeOffsetDip = 24.0;
+    internal const int CascadeWrapCount = 8;
 
+    private readonly BitmapSource _image;
+    private readonly MonitorInfo _monitor;
     private readonly Action? _onCopy;
     private readonly Action<int, int>? _onRehang;
     private readonly double _baseDipWidth;
@@ -30,14 +35,23 @@ public partial class HoldWindow : Window
     private readonly double _minZoom;
     private readonly int _pixelWidth;
     private readonly int _pixelHeight;
+    private readonly PixelRect _initialPhysicalBounds;
 
-    private nint _hwnd;
+    private nint _hostHwnd;
+    private LayeredHoldSurface? _surface;
+    private ContextMenu? _activeMenu;
+
     private double _zoom = 1.0;
     private double _targetZoom = 1.0;
+    private double _opacity = 1.0;
 
     private bool _isZoomAnimating;
+    private double _closeOpacity;
+    private double _targetCloseOpacity;
+    private bool _renderingHooked;
     private long _lastFrameTimestamp;
     private TimeSpan _lastRenderingTime = TimeSpan.MinValue;
+
     private double _anchorU = 0.5;
     private double _anchorV = 0.5;
     private double _anchorScreenX;
@@ -45,19 +59,25 @@ public partial class HoldWindow : Window
     private bool _clampAnchorToWindow;
     private int _anchorCursorX;
     private int _anchorCursorY;
-    private PixelRect _lastAppliedPhysicalBounds;
+    private PixelRect _currentPhysicalBounds;
 
     internal double CurrentZoom => _zoom;
     internal double TargetZoom => _targetZoom;
+    internal double WindowOpacity => _surface?.Opacity ?? _opacity;
     internal bool IsZoomAnimating => _isZoomAnimating;
+    internal nint SurfaceHandle => _surface?.Handle ?? nint.Zero;
+    internal PixelRect CurrentPhysicalBounds => _surface?.Bounds ?? _currentPhysicalBounds;
 
     public HoldWindow(
         BitmapSource image,
         MonitorInfo monitor,
         Action? onCopy = null,
-        Action<int, int>? onRehang = null)
+        Action<int, int>? onRehang = null,
+        int cascadeIndex = 0)
     {
         InitializeComponent();
+        _image = image;
+        _monitor = monitor;
         _onCopy = onCopy;
         _onRehang = onRehang;
 
@@ -77,23 +97,60 @@ public partial class HoldWindow : Window
         _baseDipHeight = Math.Max(1.0, rawDipH * fitScale);
         _minZoom = ComputeMinZoom(_baseDipWidth, _baseDipHeight);
 
-        Width = Math.Max(MinWindowDipWidth, _baseDipWidth + FrameChromeDip);
-        Height = Math.Max(MinWindowDipHeight, _baseDipHeight + FrameChromeDip);
-        Left = monitor.DipLeft + (monitor.DipWidth - Width) * 0.5;
-        Top = monitor.DipTop + Math.Max(60, (monitor.DipHeight - Height) * 0.35);
+        _initialPhysicalBounds = ComputeInitialPhysicalBounds(_baseDipWidth, _baseDipHeight, monitor, cascadeIndex);
+        _currentPhysicalBounds = _initialPhysicalBounds;
 
-        SourceInitialized += OnWindowSourceInitialized;
-        Closed += (_, _) => StopZoomAnimation();
+        SourceInitialized += OnHostSourceInitialized;
+        Deactivated += (_, _) =>
+        {
+            if (_activeMenu is { IsOpen: true })
+            {
+                _activeMenu.IsOpen = false;
+            }
+        };
+        Closed += OnHostClosed;
     }
 
     internal static double ComputeMinZoom(double baseDipWidth, double baseDipHeight)
     {
-        var minContentW = Math.Max(1.0, MinWindowDipWidth - FrameChromeDip);
-        var minContentH = Math.Max(1.0, MinWindowDipHeight - FrameChromeDip);
+        var minContentW = Math.Max(1.0, MinWindowDipWidth - FrameChromeWidthDip);
+        var minContentH = Math.Max(1.0, MinWindowDipHeight - FrameChromeHeightDip);
         var floorRatio = Math.Min(
             minContentW / Math.Max(1.0, baseDipWidth),
             minContentH / Math.Max(1.0, baseDipHeight));
         return Math.Min(1.0, Math.Max(MinZoomLimit, floorRatio));
+    }
+
+    internal static PixelRect ComputeInitialPhysicalBounds(
+        double baseDipWidth,
+        double baseDipHeight,
+        MonitorInfo monitor,
+        int cascadeIndex)
+    {
+        var dpiX = Math.Max(0.5, monitor.DpiScaleX);
+        var dpiY = Math.Max(0.5, monitor.DpiScaleY);
+        var dipW = Math.Max(MinWindowDipWidth, baseDipWidth + FrameChromeWidthDip);
+        var dipH = Math.Max(MinWindowDipHeight, baseDipHeight + FrameChromeHeightDip);
+
+        var stepDip = (Math.Max(0, cascadeIndex) % CascadeWrapCount) * CascadeOffsetDip;
+        var dipLeft = monitor.DipLeft + (monitor.DipWidth - dipW) * 0.5 + stepDip;
+        var dipTop = monitor.DipTop + Math.Max(60.0, (monitor.DipHeight - dipH) * 0.35) + stepDip;
+
+        var physW = Math.Max(48, (int)Math.Round(dipW * dpiX));
+        var physH = Math.Max(48, (int)Math.Round(dipH * dpiY));
+        var physX = (int)Math.Round(dipLeft * dpiX);
+        var physY = (int)Math.Round(dipTop * dpiY);
+
+        var work = monitor.WorkArea;
+        if (work.Width > 0 && work.Height > 0)
+        {
+            var maxLeft = Math.Max(work.Left, work.Right - physW);
+            var maxTop = Math.Max(work.Top, work.Bottom - physH);
+            physX = Math.Clamp(physX, work.Left, maxLeft);
+            physY = Math.Clamp(physY, work.Top, maxTop);
+        }
+
+        return new PixelRect(physX, physY, physW, physH);
     }
 
     internal static double CalculateWheelZoomFactor(int wheelDelta)
@@ -103,8 +160,7 @@ public partial class HoldWindow : Window
             return 1.0;
         }
 
-        var notches = wheelDelta / 120.0;
-        return Math.Pow(ZoomFactorPerNotch, notches);
+        return Math.Pow(ZoomFactorPerNotch, wheelDelta / 120.0);
     }
 
     internal static double StepZoom(double currentZoom, double targetZoom, double deltaSeconds)
@@ -137,8 +193,8 @@ public partial class HoldWindow : Window
     {
         var safeDpiX = Math.Max(0.5, dpiScaleX);
         var safeDpiY = Math.Max(0.5, dpiScaleY);
-        var dipW = Math.Max(MinWindowDipWidth, baseDipWidth * zoom + FrameChromeDip);
-        var dipH = Math.Max(MinWindowDipHeight, baseDipHeight * zoom + FrameChromeDip);
+        var dipW = Math.Max(MinWindowDipWidth, baseDipWidth * zoom + FrameChromeWidthDip);
+        var dipH = Math.Max(MinWindowDipHeight, baseDipHeight * zoom + FrameChromeHeightDip);
 
         var physW = Math.Max(48, (int)Math.Round(dipW * safeDpiX));
         var physH = Math.Max(48, (int)Math.Round(dipH * safeDpiY));
@@ -154,21 +210,82 @@ public partial class HoldWindow : Window
         return new PixelRect(physX, physY, physW, physH);
     }
 
-    private void OnWindowSourceInitialized(object? sender, EventArgs e)
+    private void OnHostSourceInitialized(object? sender, EventArgs e)
     {
-        _hwnd = new WindowInteropHelper(this).Handle;
-        NonActivatingWindowBehavior.SuppressSysKeyMenu(this);
+        _hostHwnd = new WindowInteropHelper(this).Handle;
+
+        var longestMonitorPx = Math.Max(_monitor.Bounds.Width, _monitor.Bounds.Height);
+        var maxSourcePx = Math.Clamp((int)Math.Round(longestMonitorPx * 1.5), 1920, 4096);
+        var surface = new LayeredHoldSurface(_image, maxSourcePx, Math.Max(0.5, _monitor.DpiScaleX));
+        surface.WheelScrolled += (delta, ctrl, cursor) =>
+            HandleMouseWheelDelta(delta, ctrl ? ModifierKeys.Control : ModifierKeys.None, cursor);
+        surface.HoverChanged += hovering =>
+        {
+            _targetCloseOpacity = hovering ? 1.0 : 0.0;
+            EnsureRenderingHooked();
+        };
+        surface.DragStarted += () => StopZoomAnimation(syncTarget: true, renderSettled: true);
+        surface.ContextMenuRequested += _ => ShowContextMenu();
+        surface.CopyRequested += () => _onCopy?.Invoke();
+        surface.CloseRequested += Close;
+
+        _surface = surface;
+        if (_opacity < 0.999)
+        {
+            _surface.SetOpacity(_opacity);
+        }
+
+        _surface.Show(_initialPhysicalBounds);
+        _currentPhysicalBounds = _surface.Bounds;
+    }
+
+    private void OnHostClosed(object? sender, EventArgs e)
+    {
+        UnhookRendering();
+        if (_activeMenu is { IsOpen: true })
+        {
+            _activeMenu.IsOpen = false;
+        }
+        _activeMenu = null;
+
+        _surface?.Dispose();
+        _surface = null;
     }
 
     internal void ApplyOpacity(double nextOpacity)
     {
         var clamped = Math.Clamp(nextOpacity, 0.25, 1.0);
-        if (Math.Abs(clamped - Opacity) < 0.001)
+        if (Math.Abs(clamped - _opacity) < 0.001)
         {
             return;
         }
 
-        Opacity = clamped;
+        _opacity = clamped;
+        _surface?.SetOpacity(_opacity);
+    }
+
+    internal void HandleMouseWheelDelta(int wheelDelta, ModifierKeys modifiers, PixelPoint? cursorPoint = null)
+    {
+        if (wheelDelta == 0)
+        {
+            return;
+        }
+
+        if ((modifiers & ModifierKeys.Control) != 0)
+        {
+            var delta = (wheelDelta / 120.0) * OpacityStepPerNotch;
+            ApplyOpacity(_opacity + delta);
+            return;
+        }
+
+        var factor = CalculateWheelZoomFactor(wheelDelta);
+        PixelPoint? anchor = cursorPoint;
+        if (anchor is null && NonActivatingWindowBehavior.TryGetCursorPosition(out var liveCursor))
+        {
+            anchor = liveCursor;
+        }
+
+        ApplyZoom(_targetZoom * factor, animate: true, cursorPoint: anchor);
     }
 
     internal void ApplyZoom(double nextZoom, bool animate = true, PixelPoint? cursorPoint = null)
@@ -179,42 +296,48 @@ public partial class HoldWindow : Window
             return;
         }
 
-        if (_hwnd == nint.Zero)
-        {
-            var centerX = Left + Width * 0.5;
-            var centerY = Top + Height * 0.5;
-            _zoom = clampedTarget;
-            _targetZoom = clampedTarget;
-            Width = Math.Max(MinWindowDipWidth, _baseDipWidth * _zoom + FrameChromeDip);
-            Height = Math.Max(MinWindowDipHeight, _baseDipHeight * _zoom + FrameChromeDip);
-            Left = centerX - Width * 0.5;
-            Top = centerY - Height * 0.5;
-            return;
-        }
-
         UpdateZoomAnchor(cursorPoint);
         _targetZoom = clampedTarget;
 
-        if (!animate)
+        if (!animate || _surface is null || _surface.Handle == nint.Zero)
         {
-            StopZoomAnimation(syncTarget: false);
+            StopZoomAnimation(syncTarget: false, renderSettled: false);
             _zoom = clampedTarget;
             _targetZoom = clampedTarget;
-            ApplyCurrentPhysicalBounds();
+            PresentCurrentBounds(highQuality: true);
             return;
         }
 
-        StartZoomAnimation();
+        var wasAnimating = _isZoomAnimating;
+        _isZoomAnimating = true;
+
+        // Respond immediately on the first tick of a gesture so wheel feel has zero input latency.
+        if (!wasAnimating)
+        {
+            _zoom = StepZoom(_zoom, _targetZoom, 1.0 / 60.0);
+            var finishedImmediately = Math.Abs(_targetZoom - _zoom) <= ZoomSettleEpsilon;
+            if (finishedImmediately)
+            {
+                _zoom = _targetZoom;
+                _isZoomAnimating = false;
+                PresentCurrentBounds(highQuality: true);
+                return;
+            }
+
+            PresentCurrentBounds(highQuality: false);
+        }
+
+        EnsureRenderingHooked();
     }
 
     private void UpdateZoomAnchor(PixelPoint? cursorPoint)
     {
-        if (!NonActivatingWindowBehavior.TryGetPhysicalBounds(_hwnd, out var rect) || rect.Width <= 0 || rect.Height <= 0)
+        _surface?.RefreshDpiFromWindow();
+        var rect = CurrentPhysicalBounds;
+        if (rect.Width <= 0 || rect.Height <= 0)
         {
             return;
         }
-
-        _lastAppliedPhysicalBounds = rect;
 
         if (cursorPoint is { } cursor)
         {
@@ -244,41 +367,56 @@ public partial class HoldWindow : Window
         _clampAnchorToWindow = false;
     }
 
-    private void StartZoomAnimation()
+    private void EnsureRenderingHooked()
     {
-        if (_isZoomAnimating)
+        if (_renderingHooked)
         {
             return;
         }
 
-        _isZoomAnimating = true;
+        _renderingHooked = true;
         _lastFrameTimestamp = Stopwatch.GetTimestamp();
         _lastRenderingTime = TimeSpan.MinValue;
-        RenderOptions.SetBitmapScalingMode(PinnedImage, BitmapScalingMode.Linear);
-        CompositionTarget.Rendering += OnZoomAnimationFrame;
+        CompositionTarget.Rendering += OnAnimationFrame;
     }
 
-    private void StopZoomAnimation(bool syncTarget = true)
+    private void UnhookRendering()
     {
-        if (_isZoomAnimating)
+        if (!_renderingHooked)
         {
-            CompositionTarget.Rendering -= OnZoomAnimationFrame;
-            _isZoomAnimating = false;
+            return;
         }
 
+        CompositionTarget.Rendering -= OnAnimationFrame;
+        _renderingHooked = false;
+    }
+
+    private void StopZoomAnimation(bool syncTarget, bool renderSettled)
+    {
+        var wasZooming = _isZoomAnimating;
+        _isZoomAnimating = false;
         if (syncTarget)
         {
             _targetZoom = _zoom;
         }
 
-        RenderOptions.SetBitmapScalingMode(PinnedImage, BitmapScalingMode.HighQuality);
+        if (wasZooming && renderSettled)
+        {
+            PresentCurrentBounds(highQuality: true);
+        }
+
+        if (Math.Abs(_closeOpacity - _targetCloseOpacity) <= 0.005)
+        {
+            UnhookRendering();
+        }
     }
 
-    private void OnZoomAnimationFrame(object? sender, EventArgs e)
+    private void OnAnimationFrame(object? sender, EventArgs e)
     {
-        if (!_isZoomAnimating || _hwnd == nint.Zero)
+        if (_surface is null || _surface.Handle == nint.Zero)
         {
-            StopZoomAnimation();
+            _isZoomAnimating = false;
+            UnhookRendering();
             return;
         }
 
@@ -293,34 +431,55 @@ public partial class HoldWindow : Window
         }
 
         var now = Stopwatch.GetTimestamp();
-        var dt = (now - _lastFrameTimestamp) / (double)Stopwatch.Frequency;
+        var dt = Math.Clamp((now - _lastFrameTimestamp) / (double)Stopwatch.Frequency, 0.001, 0.05);
         _lastFrameTimestamp = now;
 
-        _zoom = StepZoom(_zoom, _targetZoom, dt);
-        ApplyCurrentPhysicalBounds();
-
-        if (Math.Abs(_targetZoom - _zoom) <= ZoomSettleEpsilon)
+        var closeChanged = false;
+        if (Math.Abs(_targetCloseOpacity - _closeOpacity) > 0.002)
         {
-            _zoom = _targetZoom;
-            ApplyCurrentPhysicalBounds();
-            StopZoomAnimation();
+            var fadeDuration = _targetCloseOpacity > _closeOpacity ? 0.12 : 0.16;
+            var step = dt / fadeDuration;
+            _closeOpacity = _targetCloseOpacity > _closeOpacity
+                ? Math.Min(_targetCloseOpacity, _closeOpacity + step)
+                : Math.Max(_targetCloseOpacity, _closeOpacity - step);
+            closeChanged = true;
+        }
+
+        if (_isZoomAnimating)
+        {
+            _zoom = StepZoom(_zoom, _targetZoom, dt);
+            var settled = Math.Abs(_targetZoom - _zoom) <= ZoomSettleEpsilon;
+            if (settled)
+            {
+                _zoom = _targetZoom;
+                _isZoomAnimating = false;
+                PresentCurrentBounds(highQuality: true);
+            }
+            else
+            {
+                PresentCurrentBounds(highQuality: false);
+            }
+        }
+        else if (closeChanged)
+        {
+            _surface.SetCloseOverlayOpacity(_closeOpacity, highQuality: true);
+        }
+
+        if (!_isZoomAnimating && Math.Abs(_targetCloseOpacity - _closeOpacity) <= 0.002)
+        {
+            UnhookRendering();
         }
     }
 
-    private void ApplyCurrentPhysicalBounds()
+    private void PresentCurrentBounds(bool highQuality)
     {
-        if (_hwnd == nint.Zero)
-        {
-            return;
-        }
-
-        var dpi = VisualTreeHelper.GetDpi(this);
+        var dpi = _surface?.DpiScale ?? Math.Max(0.5, _monitor.DpiScaleX);
         var next = ComputeAnchoredPhysicalBounds(
             _baseDipWidth,
             _baseDipHeight,
             _zoom,
-            dpi.DpiScaleX,
-            dpi.DpiScaleY,
+            dpi,
+            dpi,
             _anchorScreenX,
             _anchorScreenY,
             _anchorU,
@@ -329,81 +488,38 @@ public partial class HoldWindow : Window
             _anchorCursorX,
             _anchorCursorY);
 
-        if (next == _lastAppliedPhysicalBounds)
+        if (_surface is null || _surface.Handle == nint.Zero)
+        {
+            _currentPhysicalBounds = next;
+            return;
+        }
+
+        if (!highQuality && next == _currentPhysicalBounds)
         {
             return;
         }
 
-        _lastAppliedPhysicalBounds = next;
-        NonActivatingWindowBehavior.SetPhysicalBounds(_hwnd, next.Left, next.Top, next.Width, next.Height);
+        _currentPhysicalBounds = next;
+        _surface.Present(next, highQuality, _closeOpacity);
     }
 
-    private void OnWindowMouseEnter(object sender, MouseEventArgs e)
+    private void ShowContextMenu()
     {
-        CloseDot.BeginAnimation(OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(140)));
-    }
-
-    private void OnWindowMouseLeave(object sender, MouseEventArgs e)
-    {
-        CloseDot.BeginAnimation(OpacityProperty, new DoubleAnimation(0.0, TimeSpan.FromMilliseconds(180)));
-    }
-
-    private void OnWindowMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ClickCount == 2)
+        if (_activeMenu is { IsOpen: true })
         {
-            Close();
-            return;
+            _activeMenu.IsOpen = false;
         }
 
-        StopZoomAnimation();
-
-        try
+        if (_hostHwnd != nint.Zero)
         {
-            DragMove();
-        }
-        catch
-        {
-            // Ignore DragMove race when mouse is already released.
-        }
-    }
-
-    internal void HandleMouseWheelDelta(int wheelDelta, ModifierKeys modifiers, PixelPoint? cursorPoint = null)
-    {
-        if (wheelDelta == 0)
-        {
-            return;
+            NonActivatingWindowBehavior.FocusForPopupMenu(_hostHwnd);
+            Activate();
         }
 
-        if ((modifiers & ModifierKeys.Control) != 0)
-        {
-            var delta = (wheelDelta / 120.0) * OpacityStepPerNotch;
-            ApplyOpacity(Opacity + delta);
-            return;
-        }
-
-        var factor = CalculateWheelZoomFactor(wheelDelta);
-        PixelPoint? anchor = cursorPoint;
-        if (anchor is null && NonActivatingWindowBehavior.TryGetCursorPosition(out var liveCursor))
-        {
-            anchor = liveCursor;
-        }
-
-        ApplyZoom(_targetZoom * factor, animate: true, cursorPoint: anchor);
-    }
-
-    private void OnWindowMouseWheel(object sender, MouseWheelEventArgs e)
-    {
-        HandleMouseWheelDelta(e.Delta, Keyboard.Modifiers);
-        e.Handled = true;
-    }
-
-    private void OnWindowMouseRightButtonUp(object sender, MouseButtonEventArgs e)
-    {
-        Activate();
         var menu = new ContextMenu
         {
             StaysOpen = false,
+            Placement = PlacementMode.MousePoint,
             PlacementTarget = this
         };
 
@@ -427,7 +543,7 @@ public partial class HoldWindow : Window
         }
         menu.Items.Add(reset);
 
-        if (Opacity < 0.99)
+        if (_opacity < 0.99)
         {
             var resetOpacity = new MenuItem { Header = LocalizationManager.Get("StrHoldResetOpacity") };
             resetOpacity.Click += (_, _) => ApplyOpacity(1.0);
@@ -440,23 +556,7 @@ public partial class HoldWindow : Window
         close.Click += (_, _) => Close();
         menu.Items.Add(close);
 
+        _activeMenu = menu;
         menu.IsOpen = true;
-        e.Handled = true;
     }
-
-    private void OnPreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        if (e.Key == Key.Escape)
-        {
-            Close();
-            e.Handled = true;
-        }
-        else if (e.Key == Key.C && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
-        {
-            _onCopy?.Invoke();
-            e.Handled = true;
-        }
-    }
-
-    private void OnCloseClick(object sender, RoutedEventArgs e) => Close();
 }

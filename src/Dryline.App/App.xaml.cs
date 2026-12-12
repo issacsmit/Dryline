@@ -552,7 +552,8 @@ public partial class App : Application
                 {
                     _clotheslineWindow?.Peek(m, durationMs: 2000);
                 }
-            });
+            },
+            cascadeIndex: _holdWindows.Count);
 
         floating.Closed += (_, _) => _holdWindows.Remove(floating);
         _holdWindows.Add(floating);

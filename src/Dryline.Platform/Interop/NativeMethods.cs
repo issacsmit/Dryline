@@ -8,15 +8,46 @@ internal static class NativeMethods
     public const int GWL_EXSTYLE = -20;
 
     public const long WS_DISABLED = 0x08000000L;
+    public const uint WS_POPUP = 0x80000000U;
     public const long WS_EX_TRANSPARENT = 0x00000020L;
     public const long WS_EX_TOOLWINDOW = 0x00000080L;
     public const long WS_EX_TOPMOST = 0x00000008L;
+    public const long WS_EX_LAYERED = 0x00080000L;
     public const long WS_EX_NOACTIVATE = 0x08000000L;
 
+    public const uint CS_DBLCLKS = 0x0008;
+    public const int SW_HIDE = 0;
+    public const int SW_SHOWNOACTIVATE = 4;
+    public const int HTCLIENT = 1;
+    public const int IDC_ARROW = 32512;
+    public const int IDC_SIZEALL = 32646;
+    public const int IDC_HAND = 32649;
+
+    public const int WM_DESTROY = 0x0002;
+    public const int WM_SETCURSOR = 0x0020;
     public const int WM_MOUSEACTIVATE = 0x0021;
     public const int MA_NOACTIVATE = 3;
+    public const int WM_KEYDOWN = 0x0100;
     public const int WM_SYSCOMMAND = 0x0112;
     public const int SC_KEYMENU = 0xF100;
+    public const int WM_MOUSEMOVE = 0x0200;
+    public const int WM_LBUTTONDOWN = 0x0201;
+    public const int WM_RBUTTONDOWN = 0x0204;
+    public const int WM_MOUSEWHEEL = 0x020A;
+    public const int WM_CAPTURECHANGED = 0x0215;
+    public const int WM_MOUSELEAVE = 0x02A3;
+    public const int WM_DPICHANGED = 0x02E0;
+
+    public const int VK_CONTROL = 0x11;
+    public const int VK_ESCAPE = 0x1B;
+    public const int VK_C = 0x43;
+    public const int MK_CONTROL = 0x0008;
+    public const uint TME_LEAVE = 0x00000002;
+
+    public const byte AC_SRC_OVER = 0x00;
+    public const byte AC_SRC_ALPHA = 0x01;
+    public const uint ULW_ALPHA = 0x00000002;
+    public const uint BI_RGB = 0;
 
     public const int WM_INPUT = 0x00FF;
     public const int WM_SETTINGCHANGE = 0x001A;
@@ -429,4 +460,174 @@ internal static class NativeMethods
 
     [DllImport("gdi32.dll")]
     public static extern bool DeleteDC(nint hdc);
+
+    public delegate nint WndProc(nint hWnd, uint msg, nint wParam, nint lParam);
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct WNDCLASSEXW
+    {
+        public uint cbSize;
+        public uint style;
+        public WndProc lpfnWndProc;
+        public int cbClsExtra;
+        public int cbWndExtra;
+        public nint hInstance;
+        public nint hIcon;
+        public nint hCursor;
+        public nint hbrBackground;
+        public string? lpszMenuName;
+        public string lpszClassName;
+        public nint hIconSm;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct SIZE
+    {
+        public int cx;
+        public int cy;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct BLENDFUNCTION
+    {
+        public byte BlendOp;
+        public byte BlendFlags;
+        public byte SourceConstantAlpha;
+        public byte AlphaFormat;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct BITMAPINFOHEADER
+    {
+        public uint biSize;
+        public int biWidth;
+        public int biHeight;
+        public ushort biPlanes;
+        public ushort biBitCount;
+        public uint biCompression;
+        public uint biSizeImage;
+        public int biXPelsPerMeter;
+        public int biYPelsPerMeter;
+        public uint biClrUsed;
+        public uint biClrImportant;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct TRACKMOUSEEVENT
+    {
+        public uint cbSize;
+        public uint dwFlags;
+        public nint hwndTrack;
+        public uint dwHoverTime;
+    }
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+    public static extern nint GetModuleHandleW(string? lpModuleName);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern ushort RegisterClassExW(ref WNDCLASSEXW lpwcx);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern nint CreateWindowExW(
+        uint dwExStyle,
+        string lpClassName,
+        string lpWindowName,
+        uint dwStyle,
+        int x,
+        int y,
+        int nWidth,
+        int nHeight,
+        nint hWndParent,
+        nint hMenu,
+        nint hInstance,
+        nint lpParam);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool DestroyWindow(nint hWnd);
+
+    [DllImport("user32.dll")]
+    public static extern nint DefWindowProcW(nint hWnd, uint msg, nint wParam, nint lParam);
+
+    [DllImport("user32.dll")]
+    public static extern bool ShowWindow(nint hWnd, int nCmdShow);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    public static extern bool UpdateLayeredWindow(
+        nint hWnd,
+        nint hdcDst,
+        ref POINT pptDst,
+        ref SIZE psize,
+        nint hdcSrc,
+        ref POINT pptSrc,
+        uint crKey,
+        ref BLENDFUNCTION pblend,
+        uint dwFlags);
+
+    [DllImport("user32.dll", SetLastError = true, EntryPoint = "UpdateLayeredWindow")]
+    public static extern bool UpdateLayeredWindowPosition(
+        nint hWnd,
+        nint hdcDst,
+        ref POINT pptDst,
+        nint psize,
+        nint hdcSrc,
+        nint pptSrc,
+        uint crKey,
+        nint pblend,
+        uint dwFlags);
+
+    [DllImport("user32.dll", SetLastError = true, EntryPoint = "UpdateLayeredWindow")]
+    public static extern bool UpdateLayeredWindowOpacity(
+        nint hWnd,
+        nint hdcDst,
+        nint pptDst,
+        nint psize,
+        nint hdcSrc,
+        nint pptSrc,
+        uint crKey,
+        ref BLENDFUNCTION pblend,
+        uint dwFlags);
+
+    [DllImport("gdi32.dll")]
+    public static extern nint CreateDIBSection(
+        nint hdc,
+        ref BITMAPINFOHEADER pbmi,
+        uint usage,
+        out nint ppvBits,
+        nint hSection,
+        uint offset);
+
+    [DllImport("msimg32.dll")]
+    public static extern bool AlphaBlend(
+        nint hdcDest,
+        int xOriginDest,
+        int yOriginDest,
+        int wDest,
+        int hDest,
+        nint hdcSrc,
+        int xOriginSrc,
+        int yOriginSrc,
+        int wSrc,
+        int hSrc,
+        BLENDFUNCTION ftn);
+
+    [DllImport("user32.dll")]
+    public static extern nint SetCapture(nint hWnd);
+
+    [DllImport("user32.dll")]
+    public static extern bool ReleaseCapture();
+
+    [DllImport("user32.dll")]
+    public static extern bool TrackMouseEvent(ref TRACKMOUSEEVENT lpEventTrack);
+
+    [DllImport("user32.dll")]
+    public static extern nint LoadCursorW(nint hInstance, nint lpCursorName);
+
+    [DllImport("user32.dll")]
+    public static extern nint SetCursor(nint hCursor);
+
+    [DllImport("user32.dll")]
+    public static extern short GetKeyState(int nVirtKey);
+
+    [DllImport("user32.dll")]
+    public static extern uint GetDpiForWindow(nint hwnd);
 }
