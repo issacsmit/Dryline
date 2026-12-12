@@ -3,7 +3,7 @@
   <h1>Dryline</h1>
   <p>Hang recent screenshots along the top of your screen. Drag the one you need straight into your document.</p>
   <p><strong>Windows 10/11 x64 · 100% Local · Offline OCR · No Accounts or Telemetry</strong></p>
-  <p>English · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/issacsmit/Dryline/releases">Download v0.1.0</a></p>
+  <p>English · <a href="README.zh-CN.md">简体中文</a> · <a href="https://github.com/issacsmit/Dryline/releases">Download v0.1.1</a></p>
 </div>
 
 https://github.com/user-attachments/assets/f7d9e7d6-1f20-4303-a39b-d9207e470e06
@@ -28,9 +28,9 @@ Built natively for Windows with C#, .NET 10, and WPF.
 
 ## Download (Preview)
 
-- **Latest release**: [GitHub Releases (`v0.1.0`)](https://github.com/issacsmit/Dryline/releases)
+- **Latest release**: [GitHub Releases (`v0.1.1`)](https://github.com/issacsmit/Dryline/releases)
 - **Supported OS**: Windows 10 (build 19041+) and Windows 11 (**x64**). ARM64 is not included or verified in this preview.
-- **Self-contained**: `Dryline-0.1.0-win-x64.zip` and `Dryline-0.1.0-win-x64.exe` bundle the .NET 10 desktop runtime — no separate runtime installation required.
+- **Self-contained**: `Dryline-0.1.1-win-x64.zip` and `Dryline-0.1.1-win-x64.exe` bundle the .NET 10 desktop runtime — no separate runtime installation required.
 
 > [!NOTE]
 > **Preview caveats**

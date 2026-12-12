@@ -3,7 +3,7 @@
   <h1>Dryline</h1>
   <p>把几张截图挂在屏幕上沿。写到哪一步，就把要用的那张拖进文档。</p>
   <p><strong>Windows 10/11 x64 · 本地存储 · 离线 OCR · 无账号无遥测</strong></p>
-  <p><a href="README.md">English</a> · 简体中文 · <a href="https://github.com/issacsmit/Dryline/releases">下载 v0.1.0</a></p>
+  <p><a href="README.md">English</a> · 简体中文 · <a href="https://github.com/issacsmit/Dryline/releases">下载 v0.1.1</a></p>
 </div>
 
 https://github.com/user-attachments/assets/f7d9e7d6-1f20-4303-a39b-d9207e470e06
@@ -28,9 +28,9 @@ https://github.com/user-attachments/assets/f7d9e7d6-1f20-4303-a39b-d9207e470e06
 
 ## 下载（预览版）
 
-- **最新版本**：[GitHub Releases（`v0.1.0`）](https://github.com/issacsmit/Dryline/releases)
+- **最新版本**：[GitHub Releases（`v0.1.1`）](https://github.com/issacsmit/Dryline/releases)
 - **支持系统**：Windows 10（19041+）与 Windows 11 **x64**。本预览版暂不提供或验证 ARM64 构建。
-- **开箱即用**：`Dryline-0.1.0-win-x64.zip` 与 `Dryline-0.1.0-win-x64.exe` 已内置 .NET 10 桌面运行时，无需另装运行库。
+- **开箱即用**：`Dryline-0.1.1-win-x64.zip` 与 `Dryline-0.1.1-win-x64.exe` 已内置 .NET 10 桌面运行时，无需另装运行库。
 
 > [!NOTE]
 > **预览版说明**

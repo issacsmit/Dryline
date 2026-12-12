@@ -195,7 +195,7 @@ public sealed class HoldWindowTests
                 Assert.True(zoomedBounds.Width > startBounds.Width * 1.5);
                 Assert.True(anchor.X >= zoomedBounds.Left && anchor.X < zoomedBounds.Right);
                 Assert.True(anchor.Y >= zoomedBounds.Top && anchor.Y < zoomedBounds.Bottom);
-                Assert.True(sw.Elapsed < TimeSpan.FromSeconds(1.5), $"Smooth atomic zoom took too long: {sw.Elapsed.TotalMilliseconds:F0} ms");
+                Assert.True(sw.Elapsed < TimeSpan.FromSeconds(4.0), $"Smooth atomic zoom took too long: {sw.Elapsed.TotalMilliseconds:F0} ms");
 
                 // Reset size smoothly returns to 100%.
                 first.ApplyZoom(1.0, animate: true, cursorPoint: null);

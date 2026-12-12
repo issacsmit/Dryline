@@ -4,6 +4,15 @@ All notable changes to Dryline will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-12
+
+### Added
+- **Cascading Hold windows**: Opening multiple floating Hold windows now offsets each additional window by `24 DIP` down and to the right (wrapping cleanly inside the monitor work area) so stacked references stay visible instead of overlapping completely.
+
+### Changed
+- **Silky, jitter-free Hold window zooming**: Replaced the WPF `DropShadowEffect` + multi-call `SetWindowPos` path with a native Win32 atomic `UpdateLayeredWindow` presenter (`LayeredHoldSurface`) that updates screen position, size, pixels, and opacity in a single DWM transaction.
+- **Cursor-anchored & precision wheel scaling**: Hold window wheel zoom now scales proportionally to wheel/touchpad delta (`e.Delta / 120.0`), anchors on the pointer pixel so details stay under the cursor while zooming, uses fast bilinear `AlphaBlend` during motion with a crisp settled Fant resample, and uses zero-redraw fast paths for dragging and `Ctrl+Wheel` opacity.
+
 ## [0.1.0] - 2026-12-12
 
 Initial public preview release for Windows 10 (19041+) and Windows 11 x64.
