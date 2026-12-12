@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Interop;
+using Dryline.Core.Models;
 using Dryline.Platform.Interop;
 
 namespace Dryline.Platform.Windowing;
@@ -109,6 +110,47 @@ public sealed class NonActivatingWindowBehavior
             width,
             height,
             flags);
+    }
+
+    public static bool SetPhysicalBounds(nint hwnd, int x, int y, int width, int height)
+    {
+        if (hwnd == nint.Zero)
+        {
+            return false;
+        }
+
+        return NativeMethods.SetWindowPos(
+            hwnd,
+            nint.Zero,
+            x,
+            y,
+            width,
+            height,
+            NativeMethods.SWP_NOZORDER | NativeMethods.SWP_NOACTIVATE);
+    }
+
+    public static bool TryGetPhysicalBounds(nint hwnd, out PixelRect rect)
+    {
+        if (hwnd != nint.Zero && NativeMethods.GetWindowRect(hwnd, out var raw))
+        {
+            rect = new PixelRect(raw.Left, raw.Top, raw.Width, raw.Height);
+            return true;
+        }
+
+        rect = default;
+        return false;
+    }
+
+    public static bool TryGetCursorPosition(out PixelPoint point)
+    {
+        if (NativeMethods.GetCursorPos(out var raw))
+        {
+            point = new PixelPoint(raw.X, raw.Y);
+            return true;
+        }
+
+        point = default;
+        return false;
     }
 
     public static bool SetPhysicalBoundsTopmostAndActivate(nint hwnd, int x, int y, int width, int height)
