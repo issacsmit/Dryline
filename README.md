@@ -6,7 +6,7 @@ English | [简体中文](README.zh-CN.md)
 
 Dryline is a native Windows desktop screenshot tool built with C#, .NET 10, and WPF. Capture regions yourself or opt in to catching images from your existing screenshot workflow, then pull them down from the top edge without stealing focus from the app you are working in.
 
-<!-- Add a short demo GIF or MP4 recorded with clean synthetic content here before announcing publicly -->
+https://github.com/user-attachments/assets/f7d9e7d6-1f20-4303-a39b-d9207e470e06
 
 ## Download (Preview)
 
